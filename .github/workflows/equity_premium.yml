@@ -1,0 +1,30 @@
+name: 股权溢价指数日报
+
+on:
+  schedule:
+    # 每天北京时间9:00执行（UTC 1:00），仅工作日
+    - cron: '0 1 * * 1-5'
+  workflow_dispatch: # 支持手动触发
+
+jobs:
+  push-premium:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          pip install akshare pandas requests
+
+      - name: Run equity premium push
+        env:
+          FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
+          FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
+          FEISHU_RECEIVE_ID: ${{ secrets.FEISHU_RECEIVE_ID }}
+          FEISHU_RECEIVE_ID_TYPE: chat_id
+        run: python scripts/equity_premium.py
